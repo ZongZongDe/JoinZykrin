@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zykrin · 开源社区</title>
+
+    <!-- ===== Marked 库 (用于渲染 Markdown) ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js">
+    </script>
+
+    <style>
+        /* ===== 全局 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #0b0e1a 0%, #1a1f33 100%);
+            color: #e8edf5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 3rem;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        /* ===== 语言切换 ===== */
+        .lang-switch {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #b0c0d4;
+            padding: 0.4rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .lang-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, #f9d976, #f39b7b);
+            color: #0b0e1a;
+            border-color: transparent;
+            font-weight: 600;
+        }
+
+        /* ===== 品牌 ===== */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .brand-logo {
+            height: 3.2rem;
+            width: auto;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.2rem;
+            transition: transform 0.2s ease;
+        }
+
+        .brand-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .brand-text {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #f9d976, #f39b7b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(243, 155, 123, 0.2);
+        }
+
+        .logo-sub {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #94a3b8;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-left: 0.25rem;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            margin-top: -0.5rem;
+            margin-bottom: 2.2rem;
+            border-left: 3px solid #f39b7b;
+            padding-left: 1.2rem;
+            font-weight: 300;
+            letter-spacing: 0.3px;
+        }
+
+        /* ===== 特色标签 ===== */
+        .feature-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 40px;
+            padding: 0.4rem 1.2rem 0.4rem 0.8rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            backdrop-filter: blur(4px);
+        }
+
+        .feature-tag .emoji {
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+
+        .feature-tag .label {
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .feature-tag .highlight {
+            color: #f9d976;
+            font-weight: 600;
+            margin-left: 0.2rem;
+        }
+
+        /* ===== 主内容 ===== */
+        h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        h1 span {
+            background: linear-gradient(135deg, #f9d976, #f39b7b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .intro {
+            font-size: 1.15rem;
+            color: #d1d9e6;
+            max-width: 700px;
+            margin-bottom: 2.5rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin: 2.5rem 0 2.8rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 1.8rem;
+            padding: 1.8rem 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: transform 0.2s ease, background 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .card .emoji {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: #f1f5f9;
+        }
+
+        .card p {
+            color: #b0c0d4;
+            font-size: 0.95rem;
+        }
+
+        /* ===== 加入按钮 ===== */
+        .cta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.2rem 1.8rem;
+            margin-top: 1rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #f9d976, #f39b7b);
+            color: #0b0e1a;
+            font-weight: 700;
+            padding: 0.9rem 2.8rem;
+            border-radius: 60px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 20px -8px rgba(243, 155, 123, 0.3);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 12px 28px -8px rgba(243, 155, 123, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: #e8edf5;
+            box-shadow: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex: 0 0 auto;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: none;
+            transform: scale(1.02);
+        }
+
+        .contact {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        .contact a {
+            color: #f9d976;
+            text-decoration: none;
+            border-bottom: 1px dotted rgba(249, 217, 118, 0.3);
+        }
+
+        .contact a:hover {
+            border-bottom-color: #f9d976;
+        }
+
+        /* ===== 底部 ===== */
+        .footer {
+            margin-top: 2.8rem;
+            font-size: 0.85rem;
+            color: #5e6f8d;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            padding-top: 1.8rem;
+        }
+
+        .footer strong {
+            color: #a0b3d0;
+            font-weight: 500;
+        }
+
+        /* ===== 模态框 ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #1a1f33;
+            border-radius: 2rem;
+            padding: 2.5rem 2.8rem;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9);
+            animation: modalIn 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes modalIn {
+            0% {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            color: #f1f5f9;
+        }
+
+        .modal-title .highlight {
+            background: linear-gradient(135deg, #f9d976, #f39b7b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .modal-body {
+            font-size: 1.05rem;
+            color: #d1d9e6;
+            margin-bottom: 2rem;
+            line-height: 1.7;
+        }
+
+        .modal-body .email {
+            color: #f9d976;
+            font-weight: 600;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 0.6rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 1rem;
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(135deg, #f9d976, #f39b7b);
+            color: #0b0e1a;
+        }
+
+        .modal-btn-primary:hover {
+            transform: scale(1.03);
+        }
+
+        .modal-btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e8edf5;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .modal-btn-close {
+            background: transparent;
+            color: #94a3b8;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0 0.5rem;
+            transition: color 0.2s;
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+        }
+
+        .modal-btn-close:hover {
+            color: #e8edf5;
+        }
+
+        /* ===== JOIN.md 渲染样式 ===== */
+        #joinGuideContainer {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: none;
+        }
+
+        #joinGuideContainer h1,
+        #joinGuideContainer h2,
+        #joinGuideContainer h3 {
+            color: #f1f5f9;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        #joinGuideContainer h1 {
+            font-size: 1.8rem;
+        }
+
+        #joinGuideContainer h2 {
+            font-size: 1.4rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 0.3rem;
+        }
+
+        #joinGuideContainer p,
+        #joinGuideContainer li {
+            color: #d1d9e6;
+            line-height: 1.7;
+        }
+
+        #joinGuideContainer a {
+            color: #f9d976;
+            text-decoration: none;
+            border-bottom: 1px dotted rgba(249, 217, 118, 0.3);
+        }
+
+        #joinGuideContainer a:hover {
+            border-bottom-color: #f9d976;
+        }
+
+        #joinGuideContainer ul,
+        #joinGuideContainer ol {
+            padding-left: 1.8rem;
+            margin: 0.5rem 0 1rem 0;
+        }
+
+        #joinGuideContainer hr {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            margin: 1.5rem 0;
+        }
+
+        #joinGuideContainer blockquote {
+            border-left: 3px solid #f39b7b;
+            padding-left: 1rem;
+            color: #b0c0d4;
+            margin: 0.5rem 0 1rem 0;
+        }
+
+        #joinGuideContainer table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        #joinGuideContainer th,
+        #joinGuideContainer td {
+            padding: 0.6rem 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: left;
+        }
+
+        #joinGuideContainer th {
+            background: rgba(255, 255, 255, 0.04);
+            color: #f1f5f9;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 640px) {
+            .container {
+                padding: 2rem 1.2rem;
+                border-radius: 2rem;
+            }
+
+            .brand {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .brand-logo {
+                height: 2.8rem;
+            }
+
+            .logo {
+                font-size: 2.2rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cta {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+
+            .btn {
+                text-align: center;
+                padding: 0.8rem 1.5rem;
+            }
+
+            .modal {
+                padding: 2rem 1.5rem;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+            }
+
+            .modal-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        /* ===== 入场动画 ===== */
+        .container {
+            opacity: 0;
+            animation: fadeUp 0.9s ease forwards;
+        }
+
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            opacity: 0;
+            animation: cardIn 0.6s ease forwards;
+            animation-delay: calc(0.1s * var(--i, 1));
+        }
+
+        .card:nth-child(1) {
+            --i: 1;
+        }
+        .card:nth-child(2) {
+            --i: 2;
+        }
+        .card:nth-child(3) {
+            --i: 3;
+        }
+        .card:nth-child(4) {
+            --i: 4;
+        }
+
+        @keyframes cardIn {
+            0% {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ===== 语言切换按钮 ===== -->
+        <div class="lang-switch">
+            <button class="lang-btn active" data-lang="zh">中文</button>
+            <button class="lang-btn" data-lang="en">English</button>
+        </div>
+
+        <!-- ===== 品牌头 ===== -->
+        <div class="brand">
+            <img src="logo.png" alt="Zykrin Logo" class="brand-logo" />
+            <div class="brand-text">
+                <span class="logo">Zykrin</span>
+                <span class="logo-sub" data-key="slogan">开源 · 无界 · 共创</span>
+            </div>
+        </div>
+        <div class="tagline" data-key="tagline">源于中国 · 拥抱世界 · 代码自由流动</div>
+
+        <!-- ===== 特色标签 ===== -->
+        <div class="feature-tag">
+            <span class="emoji">🕵️</span>
+            <span class="label" data-key="feature_tag_label">深度</span>
+            <span class="highlight" data-key="feature_tag_highlight">开源 · 纯粹 · 极致</span>
+        </div>
+
+        <!-- ===== 主信息 ===== -->
+        <h1 data-key="title">一起点燃 <span>开源星火</span></h1>
+        <p class="intro" data-key="intro">
+            Zykrin 是一个由开发者发起的非营利开源社区。我们相信代码应该自由、开放、平等。
+            无论你是学生、工程师还是爱好者，只要热爱创造，这里就有你的位置。
+        </p>
+
+        <!-- ===== 招募方向 ===== -->
+        <div class="grid">
+            <div class="card">
+                <span class="emoji">🧑‍💻</span>
+                <h3 data-key="card1_title">开发者</h3>
+                <p data-key="card1_desc">C++ / Python / C# / Rust … 用你擅长的语言，一起构建开源项目。</p>
+            </div>
+            <div class="card">
+                <span class="emoji">📚</span>
+                <h3 data-key="card2_title">文档 & 翻译</h3>
+                <p data-key="card2_desc">让技术没有语言障碍，帮助社区走向国际。</p>
+            </div>
+            <div class="card">
+                <span class="emoji">🎨</span>
+                <h3 data-key="card3_title">设计 & 社区</h3>
+                <p data-key="card3_desc">UI/UX、品牌视觉、活动策划，让社区更有温度。</p>
+            </div>
+            <div class="card">
+                <span class="emoji">🌱</span>
+                <h3 data-key="card4_title">每一位新手</h3>
+                <p data-key="card4_desc">零基础也没关系，我们一起学习，一起成长。</p>
+            </div>
+        </div>
+
+        <!-- ===== 加入方式 ===== -->
+        <div class="cta">
+            <button class="btn" id="joinBtn" data-key="cta_btn">立即加入 · 招募中</button>
+            <a href="#" class="btn btn-secondary" data-key="github_btn">GitHub 组织</a>
+            <button id="showJoinGuide" class="btn btn-secondary" data-key="guide_btn">📄 加入指南</button>
+            <span class="contact">
+                <span data-key="contact_label">联系：</span>
+                <a href="mailto:zykrin@tinkmail.me">zykrin@tinkmail.me</a>
+                &nbsp;·&nbsp; <a href="#" data-key="discord_link">Discord</a>
+            </span>
+        </div>
+
+        <!-- ===== JOIN.md 渲染容器 ===== -->
+        <div id="joinGuideContainer">
+            <div id="joinGuideContent"></div>
+        </div>
+
+        <!-- ===== 底部 ===== -->
+        <div class="footer">
+            <strong>Zykrin</strong> · <span data-key="footer_tag">非营利开源社区</span> · <span data-key="footer_license">代码以 MIT 协议开放</span><br />
+            <span style="opacity:0.5;" data-key="footer_start">始于 2026 · 星火燎原</span>
+        </div>
+
+    </div>
+
+    <!-- ===== 确认模态框 ===== -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal">
+            <button class="modal-btn-close" id="confirmClose">&times;</button>
+            <div class="modal-title" data-key="confirm_title">确认加入 <span class="highlight">Zykrin</span> 吗？</div>
+            <div class="modal-body" data-key="confirm_body">点击「确认」后，我们将引导你完成加入流程。</div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-secondary" id="confirmCancel" data-key="confirm_cancel">取消</button>
+                <button class="modal-btn modal-btn-primary" id="confirmOk" data-key="confirm_ok">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 结果模态框 ===== -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal">
+            <button class="modal-btn-close" id="resultClose">&times;</button>
+            <div class="modal-title" data-key="result_title">🎉 欢迎加入 <span class="highlight">Zykrin</span></div>
+            <div class="modal-body" id="resultBody">
+                <!-- 由 JavaScript 根据语言动态生成 -->
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-primary" id="resultOk" data-key="result_ok">好的，我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== 多语言数据 =====
+        const translations = {
+            zh: {
+                slogan: "开源 · 无界 · 共创",
+                tagline: "源于中国 · 拥抱世界 · 代码自由流动",
+                feature_tag_label: "深度",
+                feature_tag_highlight: "开源 · 纯粹 · 极致",
+                title: "一起点燃 开源星火",
+                intro: "Zykrin 是一个由开发者发起的非营利开源社区。我们相信代码应该自由、开放、平等。无论你是学生、工程师还是爱好者，只要热爱创造，这里就有你的位置。",
+                card1_title: "开发者",
+                card1_desc: "C++ / Python / C# / Rust … 用你擅长的语言，一起构建开源项目。",
+                card2_title: "文档 & 翻译",
+                card2_desc: "让技术没有语言障碍，帮助社区走向国际。",
+                card3_title: "设计 & 社区",
+                card3_desc: "UI/UX、品牌视觉、活动策划，让社区更有温度。",
+                card4_title: "每一位新手",
+                card4_desc: "零基础也没关系，我们一起学习，一起成长。",
+                cta_btn: "立即加入 · 招募中",
+                github_btn: "GitHub 组织",
+                guide_btn: "📄 加入指南",
+                contact_label: "联系：",
+                discord_link: "Discord",
+                footer_tag: "非营利开源社区",
+                footer_license: "代码以 MIT 协议开放",
+                footer_start: "始于 2026 · 星火燎原",
+                confirm_title: "确认加入 <span class=\"highlight\">Zykrin</span> 吗？",
+                confirm_body: "点击「确认」后，我们将引导你完成加入流程。",
+                confirm_cancel: "取消",
+                confirm_ok: "确认",
+                result_title: "🎉 欢迎加入 <span class=\"highlight\">Zykrin</span>",
+                result_body: '请联系 <span class="email">zykrin@tinkmail.me</span>，<br />并在邮件中说明你会哪些编程语言。',
+                result_ok: "好的，我知道了"
+            },
+            en: {
+                slogan: "Open · Boundless · Co-create",
+                tagline: "Rooted in China · Embracing the World · Code Flows Free",
+                feature_tag_label: "Depth",
+                feature_tag_highlight: "Open · Pure · Ultimate",
+                title: "Together We Ignite the <span>Open Source Spark</span>",
+                intro: "Zykrin is a non-profit open-source community initiated by developers. We believe code should be free, open, and equal. Whether you're a student, engineer, or enthusiast, if you love to create, there's a place for you here.",
+                card1_title: "Developers",
+                card1_desc: "C++ / Python / C# / Rust … Use your language of choice to build open-source projects together.",
+                card2_title: "Docs & Translation",
+                card2_desc: "Break language barriers, help the community go global.",
+                card3_title: "Design & Community",
+                card3_desc: "UI/UX, branding, event planning — make the community warmer.",
+                card4_title: "Every Beginner",
+                card4_desc: "Zero experience? No problem. Let's learn and grow together.",
+                cta_btn: "Join Now · Recruiting",
+                github_btn: "GitHub Org",
+                guide_btn: "📄 Join Guide",
+                contact_label: "Contact: ",
+                discord_link: "Discord",
+                footer_tag: "Non-profit Open Source Community",
+                footer_license: "Code open under MIT License",
+                footer_start: "Since 2026 · Spark ignites",
+                confirm_title: "Confirm to join <span class=\"highlight\">Zykrin</span>?",
+                confirm_body: "Click 'Confirm' and we'll guide you through the joining process.",
+                confirm_cancel: "Cancel",
+                confirm_ok: "Confirm",
+                result_title: "🎉 Welcome to <span class=\"highlight\">Zykrin</span>",
+                result_body: 'Please contact <span class="email">zykrin@tinkmail.me</span>,<br />and let us know which programming languages you know.',
+                result_ok: "Got it"
+            }
+        };
+
+        // ===== 切换逻辑 =====
+        let currentLang = 'zh';
+
+        function switchLanguage(lang) {
+            currentLang = lang;
+            const data = translations[lang];
+
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (data[key] !== undefined && el.id !== 'resultBody') {
+                    if (key === 'title' || key === 'confirm_title' || key === 'result_title') {
+                        el.innerHTML = data[key];
+                    } else {
+                        el.textContent = data[key];
+                    }
+                }
+            });
+
+            const resultBody = document.getElementById('resultBody');
+            if (data.result_body) {
+                resultBody.innerHTML = data.result_body;
+            }
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+        }
+
+        // ===== 模态框控制 =====
+        const confirmModal = document.getElementById('confirmModal');
+        const resultModal = document.getElementById('resultModal');
+
+        function showModal(modal) {
+            modal.classList.add('active');
+        }
+
+        function hideModal(modal) {
+            modal.classList.remove('active');
+        }
+
+        document.getElementById('joinBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            showModal(confirmModal);
+        });
+
+        document.getElementById('confirmOk').addEventListener('click', function() {
+            hideModal(confirmModal);
+            const data = translations[currentLang];
+            document.getElementById('resultBody').innerHTML = data.result_body;
+            showModal(resultModal);
+        });
+
+        document.getElementById('confirmCancel').addEventListener('click', function() {
+            hideModal(confirmModal);
+        });
+
+        document.getElementById('confirmClose').addEventListener('click', function() {
+            hideModal(confirmModal);
+        });
+
+        document.getElementById('resultOk').addEventListener('click', function() {
+            hideModal(resultModal);
+        });
+
+        document.getElementById('resultClose').addEventListener('click', function() {
+            hideModal(resultModal);
+        });
+
+        confirmModal.addEventListener('click', function(e) {
+            if (e.target === this) hideModal(this);
+        });
+        resultModal.addEventListener('click', function(e) {
+            if (e.target === this) hideModal(this);
+        });
+
+        // ===== 绑定语言切换事件 =====
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const lang = btn.dataset.lang;
+                if (lang !== currentLang) {
+                    switchLanguage(lang);
+                }
+            });
+        });
+
+        // ===== JOINE.md 渲染逻辑 =====
+        document.addEventListener('DOMContentLoaded', function() {
+            const showBtn = document.getElementById('showJoinGuide');
+            const container = document.getElementById('joinGuideContainer');
+            const content = document.getElementById('joinGuideContent');
+
+            // 替换为你的实际 GitHub RAW 地址
+            const mdUrl = 'https://raw.githubusercontent.com/你的用户名/你的仓库名/main/JOIN.md';
+
+            showBtn.addEventListener('click', function() {
+                if (container.style.display === 'none' || container.style.display === '') {
+                    // 加载并显示内容
+                    fetch(mdUrl)
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error(`HTTP ${response.status}: 无法加载 JOIN.md 文件`);
+                            }
+                            return response.text();
+                        })
+                        .then(markdown => {
+                            const html = marked.parse(markdown);
+                            content.innerHTML = html;
+                            container.style.display = 'block';
+                            // 切换按钮文本
+                            const key = currentLang === 'zh' ? 'guide_btn' : 'guide_btn';
+                            // 直接用 data-key 处理
+                            showBtn.textContent = currentLang === 'zh' ? '收起加入指南' : 'Hide Join Guide';
+                        })
+                        .catch(error => {
+                            content.innerHTML =
+                                `<p style="color: #f87171;">加载失败：${error.message}</p><p style="color: #94a3b8; font-size: 0.9rem;">请确认 JOIN.md 文件已上传至仓库，且 GitHub RAW 链接正确。</p>`;
+                            container.style.display = 'block';
+                            showBtn.textContent = currentLang === 'zh' ? '收起加入指南' : 'Hide Join Guide';
+                        });
+                } else {
+                    // 隐藏内容
+                    container.style.display = 'none';
+                    showBtn.textContent = currentLang === 'zh' ? '📄 加入指南' : '📄 Join Guide';
+                }
+            });
+        });
+
+        // ===== 默认中文 =====
+        switchLanguage('zh');
+    </script>
+
+</body>
+</html>
